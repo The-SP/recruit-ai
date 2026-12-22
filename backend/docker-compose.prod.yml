@@ -1,5 +1,5 @@
 # Docker's default json-file driver never rotates, so container logs would grow
-# until the disk fills. The app writes to stdout only in production.
+# until the disk fills. The app logs to stderr only in production.
 x-logging: &default-logging
   driver: json-file
   options:

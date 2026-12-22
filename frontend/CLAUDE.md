@@ -16,6 +16,12 @@ Loaded alongside the root `CLAUDE.md` when working in `frontend/`. These are dec
   - active/selected states (open menu, expanded row, "best" value) are neutral: `text-foreground` on `bg-muted`, not green.
 - **That rule is about solid green.** Soft green tints are brand accents and stay, especially on marketing pages: the hero badge, the ✦ glyph, feature icon tiles (`bg-primary/10 text-primary`) and step-number circles (`bg-primary/15 ring-1 ring-primary/25 text-primary`). Don't neutralize them to "save" green for the CTA.
 
+## Structure rules
+
+- Prefer shadcn components, added with `pnpm dlx shadcn@latest add <component>`. Use raw Radix or plain Tailwind only when shadcn doesn't cover the case.
+- `components/evaluation/` serves both the anonymous page (`services/batch.ts`) and the signed-in page (`services/runs.ts`), which return different shapes. Keep changes working for both. Those components never call `useAuth()` or a service; pages pass data and callbacks as props.
+- There is no `middleware.ts` on purpose. Page gating in `components/dashboard-layout.tsx` and the admin layout is convenience only; the backend is the security boundary.
+
 ## Layout patterns
 
 - **Page wrapper:** `components/dashboard-layout.tsx` already renders the `<main>` and its padding (`p-4 md:p-6`). A page under `app/(dashboard)/` starts with a plain `<div className="max-w-… mx-auto">`: no `<main>` of its own and no `px-*`/`py-*`, or the padding doubles and the title sits far below the top bar. Pages outside the group (`/demo`, `/evaluation?token=`, `/interview`) have no layout padding and keep their own.

@@ -167,13 +167,13 @@ make rate-limit-clear KEY=retry:<run-id>  # release one stuck cooldown
 make rate-limit-clear                     # release all cooldowns (not the budget)
 ```
 
-What self-heals and what does not:
+How each one clears:
 
 | State | Clears by itself? |
 | --- | --- |
 | Daily budget | Yes, at UTC midnight |
 | Retry / assess cooldown | Yes, after 300s |
-| Circuit breaker | **No.** Needs `make circuit-reset` |
+| Circuit breaker | Yes, 24 hours after it trips; `make circuit-reset` clears it sooner |
 
 `make budget-reset` is the demo escape hatch: when the ceiling trips mid-demo, that
 clears it immediately.
@@ -221,8 +221,8 @@ Two different mechanisms that are deliberately kept separate:
 | --- | --- | --- |
 | Trigger | Proactive: our own ceiling | Reactive: Gemini already returned a 429 |
 | Scope | Every route-level LLM unit | Celery batch tasks only |
-| Recovery | Self-heals at UTC midnight | Latches until `make circuit-reset` |
+| Recovery | Self-heals at UTC midnight | Blocks for 24 hours, or until `make circuit-reset` |
 
 The budget should never trip the breaker. Blurring "the provider said no" with "we said
-no" would make the breaker's deliberately painful manual reset apply to a condition that
-resolves on its own overnight.
+no" would make the breaker's 24-hour block (or manual reset) apply to a condition that
+resolves on its own at UTC midnight.
